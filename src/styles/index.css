@@ -2,88 +2,153 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Theme tokens as RGB channels so Tailwind alpha modifiers work. */
+/*
+ * Two themes, one idea: the terminal as hardware.
+ * Light = line-printer paper (greenbar bands, carbon ink, burnt-orange ribbon).
+ * Dark  = amber-phosphor CRT (roasted-brown glass, warm phosphor text, orange glow).
+ * Values are RGB channels so Tailwind alpha modifiers work. All text pairs pass WCAG AA.
+ */
 :root {
-  --bg: 250 248 245; /* #faf8f5 */
-  --surface: 255 255 255; /* #ffffff */
-  --text: 31 27 23; /* #1f1b17 */
-  --muted: 107 97 88; /* #6b6158 */
-  --accent: 173 85 52; /* #ad5534 (PRD #c15f3c darkened to meet AA) */
-  --success: 46 125 50; /* #2e7d32 */
-  --error: 198 40 40; /* #c62828 */
-  --warning: 143 91 0; /* #8f5b00 (PRD #a86b00 darkened to meet AA) */
-  --border: 221 213 203;
+  --bg: 241 243 238; /* #F1F3EE paper */
+  --surface: 251 252 249; /* #FBFCF9 */
+  --band: 227 235 221; /* #E3EBDD greenbar */
+  --text: 29 33 28; /* #1D211C carbon */
+  --muted: 86 96 79; /* #56604F */
+  --accent: 168 68 14; /* #A8440E burnt orange */
+  --success: 46 102 41; /* #2E6629 */
+  --error: 179 38 30; /* #B3261E */
+  --warning: 127 86 0; /* #7F5600 */
+  --border: 196 206 189; /* #C4CEBD */
   color-scheme: light;
 }
 
 .dark {
-  --bg: 26 23 20; /* #1a1714 */
-  --surface: 36 32 28; /* #24201c */
-  --text: 237 230 221; /* #ede6dd */
-  --muted: 168 159 148; /* #a89f94 */
-  --accent: 217 119 87; /* #d97757 */
-  --success: 111 191 115; /* #6fbf73 */
-  --error: 229 103 91; /* #e5675b */
-  --warning: 232 179 75; /* #e8b34b */
-  --border: 61 55 49;
+  --bg: 26 20 16; /* #1A1410 */
+  --surface: 36 28 22; /* #241C16 */
+  --band: 33 26 20; /* #211A14 */
+  --text: 241 228 203; /* #F1E4CB phosphor */
+  --muted: 176 154 124; /* #B09A7C */
+  --accent: 255 143 64; /* #FF8F40 amber */
+  --success: 166 217 140; /* #A6D98C */
+  --error: 255 122 102; /* #FF7A66 */
+  --warning: 255 200 87; /* #FFC857 */
+  --border: 66 52 40; /* #423428 */
   color-scheme: dark;
 }
 
 @layer base {
   html {
     @apply bg-bg text-fg;
+    font-size: 106.25%; /* 17px base: Atkinson reads best a touch larger */
   }
   body {
     @apply min-h-screen font-sans antialiased;
+    line-height: 1.55;
+  }
+  .dark body {
+    /* faint phosphor glow, only in the CRT theme */
+    text-shadow: 0 0 0.6px rgb(var(--text) / 0.35);
   }
   :focus-visible {
-    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg;
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: rgb(var(--accent));
+    color: rgb(var(--bg));
   }
 }
 
 @layer components {
-  .card {
-    @apply rounded-md border border-border bg-surface p-4 sm:p-6;
+  /* Display type: Martian Mono at its widest, used as the visual itself. */
+  .display {
+    @apply font-mono font-extrabold;
+    font-stretch: 112.5%;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
   }
+
+  /* The shell prompt that introduces each screen: "$ comando --flags". */
+  .prompt {
+    @apply font-mono text-sm text-muted;
+    font-stretch: 87.5%;
+  }
+  .prompt::before {
+    content: '$ ';
+    color: rgb(var(--accent));
+  }
+
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border px-4 py-2 font-mono text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-3 rounded-[3px] border-2 px-4 py-2 font-mono text-sm font-semibold transition-colors duration-100 disabled:cursor-not-allowed;
+    font-stretch: 93.75%;
   }
   .btn-primary {
-    @apply btn border-accent bg-accent text-bg hover:bg-accent/90;
+    @apply btn border-accent bg-accent text-bg hover:border-fg hover:bg-fg;
   }
   .btn-secondary {
-    @apply btn border-border bg-surface text-fg hover:border-accent;
+    @apply btn border-border bg-transparent text-fg hover:border-fg;
   }
-  .badge {
-    @apply inline-flex items-center rounded border border-border px-2 py-0.5 font-mono text-xs text-muted;
+  .btn-quiet {
+    @apply inline-flex min-h-[44px] items-center font-mono text-sm text-fg underline decoration-border decoration-2 underline-offset-4 hover:decoration-accent;
+    font-stretch: 93.75%;
+  }
+
+  /* Keycap glyph shown inside buttons (decorative; the button text carries the name). */
+  .key {
+    @apply inline-flex min-w-[1.9em] items-center justify-center rounded-[3px] border border-current px-1 text-xs font-bold leading-5;
+  }
+
+  .doc-link {
+    @apply font-semibold text-accent underline decoration-2 underline-offset-4;
+  }
+
+  /* Report rows printed on greenbar paper. */
+  .banded > :nth-child(odd) {
+    background: rgb(var(--band));
   }
 }
 
-.cursor-blink::after {
-  content: '_';
-  margin-left: 0.1em;
-  color: rgb(var(--accent));
-  animation: blink 1s steps(1) infinite;
+/* The single orchestrated motion: the home command types itself once. */
+.typed {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  width: var(--typed-width);
+  animation: type 900ms steps(var(--typed-steps)) 150ms both;
+}
+@keyframes type {
+  from {
+    width: 0;
+  }
 }
 
+.cursor::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.8em;
+  margin-left: 0.12em;
+  background: rgb(var(--accent));
+  vertical-align: baseline;
+  animation: blink 1.1s steps(1) infinite;
+}
 @keyframes blink {
   50% {
     opacity: 0;
   }
 }
 
-.fade-in {
-  animation: fade-in 180ms ease-out;
+/* Feedback "prints" in when the person answers. */
+.print-in {
+  animation: print-in 160ms ease-out;
 }
-
-@keyframes fade-in {
+@keyframes print-in {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    clip-path: inset(0 0 100% 0);
   }
   to {
-    opacity: 1;
-    transform: none;
+    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -94,16 +159,7 @@
     animation: none !important;
     transition: none !important;
   }
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  .typed {
+    width: auto;
+  }
 }

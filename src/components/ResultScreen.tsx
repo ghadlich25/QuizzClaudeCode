@@ -1,8 +1,9 @@
 import { LEVELS, TOPICS } from '../domain/types';
 import type { RoundSummary } from '../domain/scoring';
-import { formatDuration } from '../domain/shareText';
+import { formatDuration, formatLevelBreakdown } from '../domain/shareText';
 import { TOPIC_DOC_URL } from '../domain/topicDocs';
 import { strings } from '../i18n/pt-BR';
+import { TallyRow } from './TallyRow';
 
 interface Props {
   summary: RoundSummary;
@@ -27,51 +28,48 @@ export function ResultScreen({
   const weakest = summary.weakestTopic;
 
   return (
-    <section className="fade-in space-y-5" aria-labelledby="result-title">
-      <h1 id="result-title" className="font-mono text-2xl font-bold">
-        {strings.result.title}
-      </h1>
+    <section className="space-y-10" aria-labelledby="result-title">
+      <header className="space-y-4">
+        <p className="prompt">{strings.result.command}</p>
+        <h1 id="result-title" className="sr-only">
+          {strings.result.title}
+        </h1>
+        <p className="display text-[clamp(2.1rem,8.5vw,4.2rem)] text-accent">{rank.title}</p>
+        <p className="text-lg">{rank.description}</p>
+        <p className="font-mono" data-testid="score">
+          <span className="sr-only">{strings.result.score(summary.score, summary.total)}. </span>
+          <span aria-hidden="true">
+            {strings.result.scoreAndTime(
+              summary.score,
+              summary.total,
+              formatDuration(summary.totalTimeMs),
+            )}
+          </span>
+        </p>
+      </header>
 
-      <div className="card space-y-2">
-        <p className="font-mono text-xl" data-testid="score">
-          {strings.result.score(summary.score, summary.total)}
-        </p>
-        <p className="text-sm text-muted">
-          {strings.result.totalTime}:{' '}
-          <span className="font-mono text-fg">{formatDuration(summary.totalTimeMs)}</span>
-        </p>
-        <p>
-          <span className="text-sm text-muted">{strings.result.rankLabel}: </span>
-          <strong className="font-mono text-accent">{rank.title}</strong>
-          <span className="text-muted"> — {rank.description}</span>
-        </p>
-      </div>
-
-      <div className="card space-y-3">
-        <h2 className="font-mono text-sm font-semibold">{strings.result.byLevel}</h2>
-        <p className="font-mono text-sm">
-          {LEVELS.map(
-            (level) =>
-              `${strings.levels[level]} ${summary.byLevel[level].correct}/${summary.byLevel[level].total}`,
-          ).join(' · ')}
-        </p>
-
-        <h2 className="font-mono text-sm font-semibold">{strings.result.byTopic}</h2>
-        <ul className="space-y-1 text-sm">
-          {TOPICS.filter((topic) => summary.byTopic[topic]).map((topic) => {
-            const tally = summary.byTopic[topic]!;
-            return (
-              <li key={topic} className="flex justify-between gap-4">
-                <span>{strings.topics[topic]}</span>
-                <span className="font-mono">
-                  {tally.correct}/{tally.total}
-                </span>
-              </li>
-            );
-          })}
+      <section aria-labelledby="by-level" className="space-y-2">
+        <h2 id="by-level" className="font-mono text-sm font-semibold text-muted">
+          {strings.result.byLevel}
+        </h2>
+        <p className="sr-only">{formatLevelBreakdown(summary)}</p>
+        <ul className="banded max-w-xl">
+          {LEVELS.map((level) => (
+            <TallyRow key={level} label={strings.levels[level]} tally={summary.byLevel[level]} />
+          ))}
         </ul>
+      </section>
 
-        <p className="text-sm">
+      <section aria-labelledby="by-topic" className="space-y-2">
+        <h2 id="by-topic" className="font-mono text-sm font-semibold text-muted">
+          {strings.result.byTopic}
+        </h2>
+        <ul className="banded max-w-xl">
+          {TOPICS.filter((topic) => summary.byTopic[topic]).map((topic) => (
+            <TallyRow key={topic} label={strings.topics[topic]} tally={summary.byTopic[topic]!} />
+          ))}
+        </ul>
+        <p className="max-w-xl pt-2">
           {weakest ? (
             <>
               {strings.result.nextTopic}{' '}
@@ -79,7 +77,7 @@ export function ResultScreen({
                 href={TOPIC_DOC_URL[weakest]}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-accent underline underline-offset-2"
+                className="doc-link"
               >
                 {strings.topics[weakest]} ↗
                 <span className="sr-only"> {strings.feedback.opensInNewTab}</span>
@@ -89,26 +87,38 @@ export function ResultScreen({
             strings.result.perfect
           )}
         </p>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <button type="button" className="btn-secondary" onClick={onReview}>
-          {strings.result.review}
-        </button>
-        <button type="button" className="btn-secondary" onClick={onCopy}>
-          {strings.result.copy}
-        </button>
-        {canShare && (
-          <button type="button" className="btn-secondary" onClick={onShare}>
-            {strings.result.share}
+      <div className="flex max-w-xl flex-col gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            className="btn-primary flex-1 whitespace-nowrap"
+            onClick={onRestart}
+          >
+            {strings.result.playAgain}
           </button>
-        )}
-        <button type="button" className="btn-secondary" onClick={onLeaderboard}>
-          {strings.result.leaderboard}
-        </button>
-        <button type="button" className="btn-primary sm:col-span-2" onClick={onRestart}>
-          {strings.result.playAgain}
-        </button>
+          <button type="button" className="btn-secondary flex-1 whitespace-nowrap" onClick={onCopy}>
+            {strings.result.copy}
+          </button>
+          {canShare && (
+            <button
+              type="button"
+              className="btn-secondary flex-1 whitespace-nowrap"
+              onClick={onShare}
+            >
+              {strings.result.share}
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-x-6">
+          <button type="button" className="btn-quiet" onClick={onReview}>
+            {strings.result.review}
+          </button>
+          <button type="button" className="btn-quiet" onClick={onLeaderboard}>
+            {strings.result.leaderboard}
+          </button>
+        </div>
       </div>
     </section>
   );

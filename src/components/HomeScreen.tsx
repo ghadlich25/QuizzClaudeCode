@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, type CSSProperties, type FormEvent } from 'react';
 import { isValidNickname, NICKNAME_MAX } from '../domain/nickname';
 import { strings } from '../i18n/pt-BR';
 
@@ -7,6 +7,12 @@ interface Props {
   onStart: (nickname: string) => void;
   onLeaderboard: () => void;
 }
+
+const command = strings.home.command;
+const typedStyle = {
+  '--typed-width': `${command.length}ch`,
+  '--typed-steps': command.length,
+} as CSSProperties;
 
 export function HomeScreen({ initialNickname, onStart, onLeaderboard }: Props) {
   const [nickname, setNickname] = useState(initialNickname);
@@ -20,19 +26,24 @@ export function HomeScreen({ initialNickname, onStart, onLeaderboard }: Props) {
   };
 
   return (
-    <section className="fade-in space-y-6" aria-labelledby="home-title">
-      <div className="space-y-2">
-        <h1 id="home-title" className="cursor-blink font-mono text-2xl font-bold sm:text-3xl">
+    <section className="space-y-12" aria-labelledby="home-title">
+      <header className="space-y-5">
+        <p className="prompt" aria-hidden="true">
+          <span className="typed" style={typedStyle}>
+            {command}
+          </span>
+        </p>
+        <h1 id="home-title" className="display cursor text-[clamp(2.4rem,9vw,4.6rem)]">
           {strings.appTitle}
         </h1>
-        <p className="text-muted">{strings.home.subtitle}</p>
-      </div>
+        <p className="max-w-[34ch] text-lg text-muted">{strings.home.subtitle}</p>
+      </header>
 
-      <form onSubmit={handleSubmit} className="card space-y-4" noValidate>
-        <div className="space-y-1">
-          <label htmlFor={inputId} className="block font-mono text-sm font-semibold">
-            {strings.home.nicknameLabel}
-          </label>
+      <form onSubmit={handleSubmit} className="max-w-xl space-y-2" noValidate>
+        <label htmlFor={inputId} className="block font-mono text-sm font-semibold">
+          {strings.home.nicknameLabel}
+        </label>
+        <div className="flex flex-col gap-3 sm:flex-row">
           <input
             id={inputId}
             type="text"
@@ -40,30 +51,42 @@ export function HomeScreen({ initialNickname, onStart, onLeaderboard }: Props) {
             onChange={(e) => setNickname(e.target.value)}
             maxLength={NICKNAME_MAX + 10}
             autoComplete="nickname"
+            spellCheck={false}
             placeholder={strings.home.nicknamePlaceholder}
             aria-describedby={hintId}
             aria-invalid={nickname.length > 0 && !valid}
-            className="min-h-[44px] w-full rounded-md border border-border bg-bg px-3 font-mono text-fg placeholder:text-muted"
+            className="min-h-[48px] flex-1 rounded-[3px] border-2 border-border bg-surface px-3 font-mono text-base text-fg placeholder:text-muted/70 focus:border-accent"
           />
-          <p id={hintId} className="text-xs text-muted">
-            {strings.home.nicknameHint}
-          </p>
+          <button type="submit" className="btn-primary min-h-[48px] px-6" disabled={!valid}>
+            {strings.home.start}
+            <span className="key" aria-hidden="true">
+              ⏎
+            </span>
+          </button>
         </div>
-        <button type="submit" className="btn-primary w-full" disabled={!valid}>
-          {strings.home.start}
-        </button>
+        <p id={hintId} className="text-sm text-muted">
+          {strings.home.nicknameHint}
+        </p>
       </form>
 
-      <div className="card space-y-2">
-        <h2 className="font-mono text-sm font-semibold">{strings.home.rulesTitle}</h2>
-        <ul className="list-inside list-disc space-y-1 text-sm text-muted">
+      <section aria-labelledby="rules-title" className="space-y-3">
+        <h2 id="rules-title" className="sr-only">
+          {strings.home.rulesTitle}
+        </h2>
+        <p className="prompt">{strings.home.helpCommand}</p>
+        <dl className="grid max-w-xl grid-cols-[minmax(4.5rem,auto)_1fr] gap-x-6 gap-y-2 pl-4">
           {strings.home.rules.map((rule) => (
-            <li key={rule}>{rule}</li>
+            <div key={rule.key} className="contents">
+              <dt className="whitespace-pre font-mono text-sm font-semibold text-accent">
+                {rule.key}
+              </dt>
+              <dd>{rule.text}</dd>
+            </div>
           ))}
-        </ul>
-      </div>
+        </dl>
+      </section>
 
-      <button type="button" className="btn-secondary" onClick={onLeaderboard}>
+      <button type="button" className="btn-quiet" onClick={onLeaderboard}>
         {strings.home.leaderboard}
       </button>
     </section>

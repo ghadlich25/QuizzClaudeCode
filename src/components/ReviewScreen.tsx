@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import type { AnsweredQuestion, Question } from '../domain/types';
 import { strings } from '../i18n/pt-BR';
-import { Badge } from './Badge';
 
 type Filter = 'all' | 'wrong';
 
 const STATUS_STYLE = {
-  correct: 'text-success',
-  wrong: 'text-error',
-  timeout: 'text-warning',
+  correct: { text: 'text-success', rule: 'border-success', mark: '✓' },
+  wrong: { text: 'text-error', rule: 'border-error', mark: '✗' },
+  timeout: { text: 'text-warning', rule: 'border-warning', mark: '⏱' },
 } as const;
-
-const STATUS_ICON = { correct: '✅', wrong: '❌', timeout: '⏱' } as const;
 
 interface Props {
   round: Question[];
@@ -41,49 +38,58 @@ export function ReviewScreen({ round, answers, onBack }: Props) {
   );
 
   return (
-    <section className="fade-in space-y-5" aria-labelledby="review-title">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="review-title" className="font-mono text-2xl font-bold">
-          {strings.review.title}
-        </h1>
-        <div role="group" aria-label={strings.review.filterLabel} className="flex gap-2">
-          {filterButton('all', strings.review.filterAll)}
-          {filterButton('wrong', strings.review.filterWrong)}
+    <section className="space-y-8" aria-labelledby="review-title">
+      <header className="space-y-4">
+        <p className="prompt">{strings.review.command}</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h1 id="review-title" className="display text-[clamp(1.9rem,7vw,3rem)]">
+            {strings.review.title}
+          </h1>
+          <div role="group" aria-label={strings.review.filterLabel} className="flex gap-2">
+            {filterButton('all', strings.review.filterAll)}
+            {filterButton('wrong', strings.review.filterWrong)}
+          </div>
         </div>
-      </div>
+      </header>
 
-      {items.length === 0 && <p className="card text-muted">{strings.review.noMistakes}</p>}
+      {items.length === 0 && <p className="text-muted">{strings.review.noMistakes}</p>}
 
-      <ol className="space-y-3">
+      <ol className="space-y-8">
         {items.map(({ question, index, answer }) => {
           const status = answer?.status ?? 'timeout';
+          const style = STATUS_STYLE[status];
           return (
-            <li key={question.id} className="card space-y-2" data-testid="review-item">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-sm text-muted">#{index + 1}</span>
-                <Badge>{strings.levels[question.level]}</Badge>
-                <Badge>{strings.topics[question.topic]}</Badge>
-                <span className={`ml-auto font-mono text-sm font-semibold ${STATUS_STYLE[status]}`}>
-                  {STATUS_ICON[status]} {strings.status[status]}
-                </span>
-              </div>
-              <p className="font-mono">
-                <span aria-hidden="true" className="mr-2 text-accent">
-                  &gt;
-                </span>
+            <li
+              key={question.id}
+              className={`space-y-3 border-l-4 pl-5 ${style.rule}`}
+              data-testid="review-item"
+            >
+              <p className="prompt">
+                <span className="text-fg">#{index + 1}</span> {strings.question.flagLevel}=
+                {strings.levels[question.level]} {strings.question.flagTopic}=&quot;
+                {strings.topics[question.topic]}&quot;
+              </p>
+              <p className="font-mono font-medium leading-snug" style={{ fontStretch: '93.75%' }}>
                 {question.statement}
               </p>
-              <p className="text-sm">
-                {strings.review.yourAnswer}{' '}
-                <strong>{answerLabel(answer?.userAnswer ?? null)}</strong> ·{' '}
-                {strings.review.correctAnswer} <strong>{answerLabel(question.answer)}</strong>
+              <p className="font-mono text-sm">
+                <strong className={style.text}>
+                  <span aria-hidden="true">{style.mark} </span>
+                  {strings.status[status]}
+                </strong>
+                <span className="text-muted">
+                  {' — '}
+                  {strings.review.yourAnswer.toLowerCase()}{' '}
+                  {answerLabel(answer?.userAnswer ?? null)},{' '}
+                  {strings.review.correctAnswer.toLowerCase()} {answerLabel(question.answer)}
+                </span>
               </p>
-              <p className="text-sm text-muted">{question.explanation}</p>
+              <p className="max-w-[62ch] leading-relaxed">{question.explanation}</p>
               <a
                 href={question.docUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block text-sm font-semibold text-accent underline underline-offset-2"
+                className="doc-link"
               >
                 {strings.feedback.learnMore} ↗
                 <span className="sr-only"> {strings.feedback.opensInNewTab}</span>

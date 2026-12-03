@@ -1,28 +1,37 @@
+import type { AnswerStatus } from '../domain/types';
 import { strings } from '../i18n/pt-BR';
+
+const CELL_STYLE: Record<AnswerStatus | 'current' | 'pending', string> = {
+  correct: 'bg-success',
+  wrong: 'bg-error',
+  timeout: 'bg-warning',
+  current: 'bg-accent',
+  pending: 'bg-border',
+};
 
 interface Props {
   current: number;
   total: number;
+  /** Status of every question already answered, in order. */
+  statuses: AnswerStatus[];
 }
 
-export function ProgressBar({ current, total }: Props) {
+/** One cell per question, colored by its outcome, so progress also shows how the round is going. */
+export function ProgressBar({ current, total, statuses }: Props) {
   const label = strings.question.progress(current, total);
   return (
-    <div className="space-y-1">
-      <p className="font-mono text-sm text-muted">{label}</p>
-      <div
-        role="progressbar"
-        aria-label={label}
-        aria-valuemin={1}
-        aria-valuemax={total}
-        aria-valuenow={current}
-        className="h-1.5 w-full overflow-hidden rounded bg-border"
-      >
-        <div
-          className="h-full bg-accent transition-[width] duration-200"
-          style={{ width: `${(current / total) * 100}%` }}
-        />
-      </div>
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={1}
+      aria-valuemax={total}
+      aria-valuenow={current}
+      className="flex gap-1"
+    >
+      {Array.from({ length: total }, (_, i) => {
+        const kind = statuses[i] ?? (i === current - 1 ? 'current' : 'pending');
+        return <span key={i} className={`h-2 flex-1 rounded-[1px] ${CELL_STYLE[kind]}`} />;
+      })}
     </div>
   );
 }

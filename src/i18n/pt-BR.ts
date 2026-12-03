@@ -2,24 +2,30 @@ import type { Level, Rank, Topic } from '../domain/types';
 
 export const strings = {
   appTitle: 'Quiz Claude Code',
-  header: {
-    themeToLight: 'Ativar tema claro',
-    themeToDark: 'Ativar tema escuro',
-  },
   home: {
     subtitle: '10 perguntas, ~5 minutos, do básico ao avançado.',
     nicknameLabel: 'Seu apelido',
     nicknamePlaceholder: 'ex.: ana.dev',
     nicknameHint: 'Entre 2 e 20 caracteres.',
-    rulesTitle: 'Regras',
+    command: 'claude-code-quiz',
+    helpCommand: 'claude-code-quiz --help',
+    rulesTitle: 'Como funciona',
     rules: [
-      'Cada pergunta é uma afirmação: responda Verdadeiro ou Falso.',
-      'Você tem 30 segundos por pergunta. Se o tempo acabar, conta como erro.',
-      'A dificuldade aumenta ao longo da rodada: Iniciante → Intermediário → Avançado.',
-      'Atalhos: V ou ← para Verdadeiro, F ou → para Falso, Enter para avançar.',
+      { key: 'V  ←', text: 'responde Verdadeiro' },
+      { key: 'F  →', text: 'responde Falso' },
+      { key: 'Enter', text: 'vai para a próxima pergunta' },
+      { key: '30s', text: 'por pergunta; se o tempo acabar, conta como erro' },
+      { key: 'nível', text: 'começa em Iniciante e termina em Avançado' },
     ],
     start: 'Começar',
     leaderboard: 'Ranking',
+  },
+  header: {
+    themeToLight: 'Ativar tema claro',
+    themeToDark: 'Ativar tema escuro',
+    themeLight: 'claro',
+    themeDark: 'escuro',
+    themeLabel: 'tema',
   },
   question: {
     progress: (current: number, total: number) => `Pergunta ${current} de ${total}`,
@@ -29,7 +35,10 @@ export const strings = {
     secondsLeft: (s: number) => `${s}s`,
     timerAnnounce10: 'Restam 10 segundos.',
     timerAnnounce0: 'Tempo esgotado.',
-    shortcutsHint: 'Atalhos: V/← Verdadeiro · F/→ Falso',
+    flagLevel: '--nivel',
+    flagTopic: '--tema',
+    questionsLabel: 'Respostas da rodada',
+    timerCellsLabel: (s: number) => `${s} segundos restantes`,
   },
   feedback: {
     correct: 'Isso aí! ✅',
@@ -45,6 +54,9 @@ export const strings = {
   },
   result: {
     title: 'Resultado',
+    command: 'claude-code-quiz --relatorio',
+    scoreAndTime: (score: number, total: number, time: string) =>
+      `Você acertou ${score} de ${total} em ${time}.`,
     score: (score: number, total: number) => `Você acertou ${score} de ${total}`,
     totalTime: 'Tempo total',
     rankLabel: 'Nível atingido',
@@ -62,6 +74,7 @@ export const strings = {
   },
   review: {
     title: 'Revisão',
+    command: 'claude-code-quiz --revisar',
     filterAll: 'Todas',
     filterWrong: 'Só erros',
     filterLabel: 'Filtrar perguntas',
@@ -73,6 +86,7 @@ export const strings = {
   },
   leaderboard: {
     title: 'Ranking',
+    command: 'claude-code-quiz --ranking',
     localOnly: 'Este ranking fica salvo apenas neste navegador. É só por diversão!',
     empty: 'Ninguém jogou neste navegador ainda. Que tal ser o primeiro?',
     unavailable: 'O armazenamento local está indisponível; o ranking não será salvo.',

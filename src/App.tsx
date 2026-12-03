@@ -116,10 +116,13 @@ export default function App({
   const question = currentQuestion(state);
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 py-4 sm:py-8">
-      <header className="mb-6 flex items-center justify-between gap-4">
-        <span className="font-mono text-sm text-muted">
-          <span className="text-accent">~/</span>quiz-claude-code
+    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-5 pb-16 pt-3 sm:px-8">
+      <header className="mb-10 flex items-center justify-between gap-4 border-b-2 border-border sm:mb-16">
+        <span className="truncate font-mono text-sm text-muted" style={{ fontStretch: '87.5%' }}>
+          {state.nickname && state.screen !== 'home' && (
+            <span className="text-fg">{state.nickname}@</span>
+          )}
+          quiz-claude-code
         </span>
         <ThemeToggle theme={theme} onToggle={toggleTheme} />
       </header>
@@ -142,6 +145,7 @@ export default function App({
             answer={
               state.phase === 'feedback' ? state.answers[state.answers.length - 1] : undefined
             }
+            statuses={state.answers.map((a) => a.status)}
             durationMs={questionTimeMs}
             onAnswer={handleAnswer}
             onTimeout={handleTimeout}

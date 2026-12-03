@@ -26,7 +26,7 @@ export function Toast({ message, onDismiss, durationMs = 2500 }: Props) {
       className="pointer-events-none fixed inset-x-0 bottom-4 flex justify-center px-4"
     >
       {message && (
-        <div className="fade-in rounded-md border border-border bg-surface px-4 py-2 font-mono text-sm shadow-lg">
+        <div className="print-in rounded-[3px] border-2 border-fg bg-fg px-4 py-2 font-mono text-sm text-bg">
           {message.text}
         </div>
       )}

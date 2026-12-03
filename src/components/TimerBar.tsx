@@ -7,8 +7,10 @@ interface Props {
   durationMs: number;
 }
 
+/** One cell per second: the bar is literally the seconds left. */
 export function TimerBar({ remainingMs, durationMs }: Props) {
   const seconds = Math.ceil(remainingMs / 1000);
+  const totalSeconds = Math.ceil(durationMs / 1000);
   const warning = seconds <= TIMER_WARNING_SECONDS;
   // Announce only at 10s and 0s to avoid a noisy screen reader.
   const announcement =
@@ -19,23 +21,29 @@ export function TimerBar({ remainingMs, durationMs }: Props) {
         : '';
 
   return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between font-mono text-sm">
-        <span className="text-muted">{strings.question.timerLabel}</span>
-        <span
-          className={warning ? 'font-bold text-warning' : 'text-fg'}
-          data-testid="timer-seconds"
-        >
-          {warning ? '⚠ ' : ''}
-          {strings.question.secondsLeft(seconds)}
-        </span>
+    <div className="flex items-center gap-3">
+      <span className="font-mono text-xs text-muted" aria-hidden="true">
+        {strings.question.timerLabel.toLowerCase()}
+      </span>
+      <div className="flex flex-1 gap-[2px]" aria-hidden="true">
+        {Array.from({ length: totalSeconds }, (_, i) => (
+          <span
+            key={i}
+            className={`h-3 flex-1 ${
+              i < seconds ? (warning ? 'bg-warning' : 'bg-fg/70') : 'bg-border/60'
+            }`}
+          />
+        ))}
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded bg-border" aria-hidden="true">
-        <div
-          className={`h-full ${warning ? 'bg-warning' : 'bg-accent'}`}
-          style={{ width: `${Math.max(0, (remainingMs / durationMs) * 100)}%` }}
-        />
-      </div>
+      <span
+        className={`w-[4.5ch] text-right font-mono text-sm tabular-nums ${
+          warning ? 'font-bold text-warning' : 'text-fg'
+        }`}
+        data-testid="timer-seconds"
+        aria-label={strings.question.timerCellsLabel(seconds)}
+      >
+        {strings.question.secondsLeft(seconds)}
+      </span>
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>

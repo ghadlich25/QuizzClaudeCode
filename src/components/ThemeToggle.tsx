@@ -9,14 +9,11 @@ interface Props {
 export function ThemeToggle({ theme, onToggle }: Props) {
   const label = theme === 'dark' ? strings.header.themeToLight : strings.header.themeToDark;
   return (
-    <button
-      type="button"
-      className="btn-secondary px-3"
-      onClick={onToggle}
-      aria-label={label}
-      title={label}
-    >
-      <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+    <button type="button" className="btn-quiet no-underline" onClick={onToggle} aria-label={label}>
+      <span aria-hidden="true">
+        <span className="text-muted">{strings.header.themeLabel}=</span>
+        {theme === 'dark' ? strings.header.themeDark : strings.header.themeLight}
+      </span>
     </button>
   );
 }

@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
-import type { AnsweredQuestion, Question } from '../domain/types';
+import type { AnsweredQuestion, AnswerStatus, Question } from '../domain/types';
 import { useCountdown } from '../hooks/useCountdown';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { strings } from '../i18n/pt-BR';
 import type { QuestionPhase } from '../state/quizReducer';
-import { Badge } from './Badge';
 import { FeedbackPanel } from './FeedbackPanel';
 import { ProgressBar } from './ProgressBar';
 import { TimerBar } from './TimerBar';
@@ -15,6 +14,7 @@ interface Props {
   total: number;
   phase: QuestionPhase;
   answer: AnsweredQuestion | undefined;
+  statuses: AnswerStatus[];
   durationMs: number;
   onAnswer: (value: boolean) => void;
   onTimeout: () => void;
@@ -27,6 +27,7 @@ export function QuestionScreen({
   total,
   phase,
   answer,
+  statuses,
   durationMs,
   onAnswer,
   onTimeout,
@@ -60,55 +61,76 @@ export function QuestionScreen({
   const selected = answer?.userAnswer;
 
   const choiceClass = (value: boolean) => {
-    const base = 'btn flex-1 min-h-[56px] text-base';
-    if (awaiting) return `${base} border-border bg-surface text-fg hover:border-accent`;
+    const base =
+      'btn min-h-[64px] min-w-0 flex-1 justify-center px-3 text-base sm:justify-between sm:px-5 sm:text-lg disabled:opacity-100';
+    if (awaiting)
+      return `${base} border-fg/80 bg-surface text-fg hover:border-accent hover:text-accent`;
     if (question.answer === value) return `${base} border-success bg-success/10 text-fg`;
-    if (selected === value) return `${base} border-error bg-error/10 text-fg`;
-    return `${base} border-border bg-surface text-muted`;
+    if (selected === value) return `${base} border-error bg-error/10 text-fg line-through`;
+    return `${base} border-border bg-transparent text-muted`;
   };
 
   return (
-    <section className="space-y-5" aria-labelledby="question-statement">
-      <ProgressBar current={index + 1} total={total} />
-      <div className="flex flex-wrap gap-2">
-        <Badge>{strings.levels[question.level]}</Badge>
-        <Badge>{strings.topics[question.topic]}</Badge>
+    <section className="space-y-7" aria-labelledby="question-statement">
+      <div className="space-y-3">
+        <ProgressBar current={index + 1} total={total} statuses={statuses} />
+        <p className="prompt flex flex-wrap gap-x-[1ch]">
+          <span className="whitespace-nowrap text-fg">
+            {strings.question.progress(index + 1, total)}
+          </span>
+          <span className="whitespace-nowrap">
+            {strings.question.flagLevel}=
+            <span className="text-fg">{strings.levels[question.level]}</span>
+          </span>
+          <span className="whitespace-nowrap">
+            {strings.question.flagTopic}=
+            <span className="text-fg">&quot;{strings.topics[question.topic]}&quot;</span>
+          </span>
+        </p>
       </div>
 
-      {awaiting && <TimerBar remainingMs={remainingMs} durationMs={durationMs} />}
-
-      <div key={question.id} ref={statementRef} tabIndex={-1} className="fade-in card">
-        <p id="question-statement" className="font-mono text-lg leading-relaxed sm:text-xl">
-          <span aria-hidden="true" className="mr-2 text-accent">
+      <div key={question.id} ref={statementRef} tabIndex={-1} className="outline-none">
+        <p
+          id="question-statement"
+          className="font-mono text-[clamp(1.2rem,4.2vw,1.65rem)] font-medium leading-snug"
+          style={{ fontStretch: '93.75%' }}
+        >
+          <span aria-hidden="true" className="mr-3 text-accent">
             &gt;
           </span>
           {question.statement}
         </p>
       </div>
 
-      <div className="flex gap-3">
-        <button
-          type="button"
-          className={choiceClass(true)}
-          disabled={!awaiting}
-          aria-pressed={selected === true}
-          onClick={answerTrue}
-        >
-          {strings.question.true}
-        </button>
-        <button
-          type="button"
-          className={choiceClass(false)}
-          disabled={!awaiting}
-          aria-pressed={selected === false}
-          onClick={answerFalse}
-        >
-          {strings.question.false}
-        </button>
+      <div className="space-y-4">
+        <div className="flex gap-3">
+          <button
+            type="button"
+            className={choiceClass(true)}
+            disabled={!awaiting}
+            aria-pressed={selected === true}
+            onClick={answerTrue}
+          >
+            {strings.question.true}
+            <span className="key hidden sm:inline-flex" aria-hidden="true">
+              V
+            </span>
+          </button>
+          <button
+            type="button"
+            className={choiceClass(false)}
+            disabled={!awaiting}
+            aria-pressed={selected === false}
+            onClick={answerFalse}
+          >
+            {strings.question.false}
+            <span className="key hidden sm:inline-flex" aria-hidden="true">
+              F
+            </span>
+          </button>
+        </div>
+        {awaiting && <TimerBar remainingMs={remainingMs} durationMs={durationMs} />}
       </div>
-      {awaiting && (
-        <p className="text-center text-xs text-muted">{strings.question.shortcutsHint}</p>
-      )}
 
       <div aria-live="polite">
         {!awaiting && answer && (

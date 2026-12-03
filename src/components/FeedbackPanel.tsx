@@ -3,9 +3,9 @@ import type { AnsweredQuestion, Question } from '../domain/types';
 import { strings } from '../i18n/pt-BR';
 
 const STATUS_STYLE = {
-  correct: 'text-success',
-  wrong: 'text-error',
-  timeout: 'text-warning',
+  correct: { text: 'text-success', rule: 'border-success' },
+  wrong: { text: 'text-error', rule: 'border-error' },
+  timeout: { text: 'text-warning', rule: 'border-warning' },
 } as const;
 
 interface Props {
@@ -17,43 +17,37 @@ interface Props {
 
 export function FeedbackPanel({ question, answer, isLast, onNext }: Props) {
   const nextRef = useRef<HTMLButtonElement>(null);
+  const style = STATUS_STYLE[answer.status];
 
   useEffect(() => {
     nextRef.current?.focus();
   }, []);
 
   return (
-    <div className="fade-in card space-y-3" data-testid="feedback">
-      <p className={`font-mono text-lg font-bold ${STATUS_STYLE[answer.status]}`}>
-        {strings.feedback[answer.status]}
+    <div className={`print-in space-y-4 border-l-4 pl-5 ${style.rule}`} data-testid="feedback">
+      <p className="font-mono">
+        <strong className={`text-lg ${style.text}`}>{strings.feedback[answer.status]}</strong>{' '}
+        <span className="text-muted">
+          {strings.feedback.correctAnswerPrefix}{' '}
+          <strong className="text-fg">
+            {question.answer
+              ? strings.feedback.correctAnswerTrue
+              : strings.feedback.correctAnswerFalse}
+          </strong>
+          .
+        </span>
       </p>
-      <p>
-        {strings.feedback.correctAnswerPrefix}{' '}
-        <strong>
-          {question.answer
-            ? strings.feedback.correctAnswerTrue
-            : strings.feedback.correctAnswerFalse}
-        </strong>
-        .
-      </p>
-      <p className="text-sm leading-relaxed">{question.explanation}</p>
-      <a
-        href={question.docUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-block text-sm font-semibold text-accent underline underline-offset-2"
-      >
-        {strings.feedback.learnMore} ↗
-        <span className="sr-only"> {strings.feedback.opensInNewTab}</span>
-      </a>
-      <div>
-        <button
-          ref={nextRef}
-          type="button"
-          className="btn-primary w-full sm:w-auto"
-          onClick={onNext}
-        >
+      <p className="max-w-[62ch] text-[1.05rem] leading-relaxed">{question.explanation}</p>
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <a href={question.docUrl} target="_blank" rel="noopener noreferrer" className="doc-link">
+          {strings.feedback.learnMore} ↗
+          <span className="sr-only"> {strings.feedback.opensInNewTab}</span>
+        </a>
+        <button ref={nextRef} type="button" className="btn-primary px-6" onClick={onNext}>
           {isLast ? strings.feedback.seeResult : strings.feedback.next}
+          <span className="key" aria-hidden="true">
+            ⏎
+          </span>
         </button>
       </div>
     </div>
