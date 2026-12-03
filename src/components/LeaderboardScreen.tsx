@@ -2,21 +2,32 @@ import type { LeaderboardEntry } from '../domain/types';
 import { formatDuration } from '../domain/shareText';
 import { strings } from '../i18n/pt-BR';
 
+export type LeaderboardSource = 'global' | 'local';
+export type RemoteStatus = 'disabled' | 'idle' | 'loading' | 'ready' | 'failed';
+
 interface Props {
   entries: LeaderboardEntry[];
+  source: LeaderboardSource;
+  remoteStatus: RemoteStatus;
   highlight: LeaderboardEntry | null;
   storageAvailable: boolean;
   onClear: () => void;
   onBack: () => void;
 }
 
+// Timestamps are compared as instants: Supabase returns them in a different ISO format.
 const sameEntry = (a: LeaderboardEntry, b: LeaderboardEntry | null) =>
-  b !== null && a.playedAt === b.playedAt && a.nickname === b.nickname && a.score === b.score;
+  b !== null &&
+  new Date(a.playedAt).getTime() === new Date(b.playedAt).getTime() &&
+  a.nickname === b.nickname &&
+  a.score === b.score;
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' });
 
 export function LeaderboardScreen({
   entries,
+  source,
+  remoteStatus,
   highlight,
   storageAvailable,
   onClear,
@@ -33,8 +44,19 @@ export function LeaderboardScreen({
         <h1 id="leaderboard-title" className="display text-[clamp(1.9rem,7vw,3rem)]">
           {strings.leaderboard.title}
         </h1>
-        <p className="max-w-[52ch] text-muted">{strings.leaderboard.localOnly}</p>
-        {!storageAvailable && (
+        <p className="max-w-[52ch] text-muted" aria-live="polite">
+          {remoteStatus === 'loading'
+            ? strings.leaderboard.loading
+            : source === 'global'
+              ? strings.leaderboard.global
+              : strings.leaderboard.localOnly}
+        </p>
+        {remoteStatus === 'failed' && (
+          <p role="note" className="max-w-[52ch] border-l-4 border-warning pl-4 text-warning">
+            {strings.leaderboard.globalFailed}
+          </p>
+        )}
+        {!storageAvailable && source === 'local' && (
           <p role="note" className="max-w-[52ch] border-l-4 border-warning pl-4 text-warning">
             {strings.leaderboard.unavailable}
           </p>
@@ -111,7 +133,7 @@ export function LeaderboardScreen({
         <button type="button" className="btn-secondary" onClick={onBack}>
           {strings.leaderboard.back}
         </button>
-        {entries.length > 0 && (
+        {source === 'local' && entries.length > 0 && (
           <button type="button" className="btn-quiet text-error" onClick={handleClear}>
             {strings.leaderboard.clear}
           </button>

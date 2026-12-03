@@ -8,6 +8,7 @@ import type { LeaderboardEntry, Question } from './domain/types';
 import { useTheme } from './hooks/useTheme';
 import { strings } from './i18n/pt-BR';
 import { addEntry, clearLeaderboard, loadLeaderboard } from './storage/leaderboard';
+import { fetchGlobalLeaderboard, isRemoteEnabled, saveRound } from './storage/remote';
 import { isStorageAvailable, readJson, STORAGE_KEYS, writeJson } from './storage/safeStorage';
 import { currentQuestion, initialState, QUESTION_TIME_MS, quizReducer } from './state/quizReducer';
 import { getAppUrl } from './utils/appUrl';
@@ -45,6 +46,10 @@ export default function App({
   const [storageAvailable] = useState(isStorageAvailable);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(loadLeaderboard);
   const [lastEntry, setLastEntry] = useState<LeaderboardEntry | null>(null);
+  // null = not loaded / unavailable → fall back to the local leaderboard.
+  const [globalLeaderboard, setGlobalLeaderboard] = useState<LeaderboardEntry[] | null>(null);
+  const [globalStatus, setGlobalStatus] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+  const pendingSaveRef = useRef<Promise<unknown>>(Promise.resolve());
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const savedRoundRef = useRef(0);
   const mainRef = useRef<HTMLElement>(null);
@@ -70,7 +75,33 @@ export default function App({
     };
     setLeaderboard(addEntry(entry).entries);
     setLastEntry(entry);
-  }, [state.screen, state.roundId, state.nickname, summary]);
+    if (isRemoteEnabled()) {
+      pendingSaveRef.current = saveRound({
+        nickname: entry.nickname,
+        playedAt: entry.playedAt,
+        summary,
+        answers: state.answers,
+        questionsVersion: questionBank.updatedAt,
+      });
+    }
+  }, [state.screen, state.roundId, state.nickname, state.answers, summary]);
+
+  // Load the global leaderboard each time the screen opens (after any pending save).
+  useEffect(() => {
+    if (state.screen !== 'leaderboard' || !isRemoteEnabled()) return undefined;
+    let cancelled = false;
+    setGlobalStatus('loading');
+    pendingSaveRef.current
+      .then(() => fetchGlobalLeaderboard())
+      .then((entries) => {
+        if (cancelled) return;
+        setGlobalLeaderboard(entries);
+        setGlobalStatus(entries ? 'ready' : 'failed');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [state.screen]);
 
   // Move focus to the new screen's content for keyboard and screen reader users.
   useEffect(() => {
@@ -175,7 +206,11 @@ export default function App({
 
         {state.screen === 'leaderboard' && (
           <LeaderboardScreen
-            entries={leaderboard}
+            entries={
+              globalStatus === 'ready' && globalLeaderboard ? globalLeaderboard : leaderboard
+            }
+            source={globalStatus === 'ready' ? 'global' : 'local'}
+            remoteStatus={isRemoteEnabled() ? globalStatus : 'disabled'}
             highlight={lastEntry}
             storageAvailable={storageAvailable}
             onClear={() => {

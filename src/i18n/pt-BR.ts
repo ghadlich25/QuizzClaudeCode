@@ -88,6 +88,10 @@ export const strings = {
     title: 'Ranking',
     command: 'claude-code-quiz --ranking',
     localOnly: 'Este ranking fica salvo apenas neste navegador. É só por diversão!',
+    global: 'Ranking de todas as pessoas que jogaram. É só por diversão!',
+    loading: 'Carregando o ranking de todo mundo…',
+    globalFailed:
+      'Não foi possível carregar o ranking de todo mundo. Mostrando o ranking deste navegador.',
     empty: 'Ninguém jogou neste navegador ainda. Que tal ser o primeiro?',
     unavailable: 'O armazenamento local está indisponível; o ranking não será salvo.',
     position: '#',
