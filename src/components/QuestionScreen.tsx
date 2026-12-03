@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { AnsweredQuestion, Question } from '../domain/types';
 import { useCountdown } from '../hooks/useCountdown';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
@@ -40,6 +40,13 @@ export function QuestionScreen({
     onExpire: onTimeout,
   });
 
+  const statementRef = useRef<HTMLDivElement>(null);
+
+  // Keep keyboard/screen reader focus on the new statement instead of falling back to <body>.
+  useEffect(() => {
+    statementRef.current?.focus();
+  }, [index]);
+
   const answerTrue = useCallback(() => onAnswer(true), [onAnswer]);
   const answerFalse = useCallback(() => onAnswer(false), [onAnswer]);
 
@@ -70,7 +77,7 @@ export function QuestionScreen({
 
       {awaiting && <TimerBar remainingMs={remainingMs} durationMs={durationMs} />}
 
-      <div key={question.id} className="fade-in card">
+      <div key={question.id} ref={statementRef} tabIndex={-1} className="fade-in card">
         <p id="question-statement" className="font-mono text-lg leading-relaxed sm:text-xl">
           <span aria-hidden="true" className="mr-2 text-accent">
             &gt;

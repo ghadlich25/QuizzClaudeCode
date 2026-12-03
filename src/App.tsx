@@ -18,7 +18,7 @@ import { QuestionScreen } from './components/QuestionScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { ReviewScreen } from './components/ReviewScreen';
 import { ThemeToggle } from './components/ThemeToggle';
-import { Toast } from './components/Toast';
+import { Toast, type ToastMessage } from './components/Toast';
 
 interface Props {
   /** Injectable for deterministic tests. */
@@ -45,7 +45,7 @@ export default function App({
   const [storageAvailable] = useState(isStorageAvailable);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(loadLeaderboard);
   const [lastEntry, setLastEntry] = useState<LeaderboardEntry | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const savedRoundRef = useRef(0);
   const mainRef = useRef<HTMLElement>(null);
 
@@ -80,9 +80,15 @@ export default function App({
   const handleStart = useCallback(
     (nickname: string) => {
       writeJson(STORAGE_KEYS.nickname, nickname);
-      dispatch({ type: 'START', nickname, round: buildRound(questions, random), now: Date.now() });
+      dispatch({
+        type: 'START',
+        nickname,
+        round: buildRound(questions, random),
+        now: Date.now(),
+        questionTimeMs,
+      });
     },
-    [questions, random],
+    [questions, random, questionTimeMs],
   );
   const handleAnswer = useCallback(
     (value: boolean) => dispatch({ type: 'ANSWER', value, now: Date.now() }),
@@ -96,7 +102,7 @@ export default function App({
 
   const handleCopy = async () => {
     const ok = await copyText(shareText);
-    setToast(ok ? strings.result.copied : strings.result.copyFailed);
+    setToast({ text: ok ? strings.result.copied : strings.result.copyFailed, id: Date.now() });
   };
 
   const handleShare = async () => {

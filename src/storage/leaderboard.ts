@@ -20,10 +20,16 @@ export function sortAndTrim(entries: readonly LeaderboardEntry[]): LeaderboardEn
   return [...entries].sort(compareEntries).slice(0, LEADERBOARD_SIZE);
 }
 
-/** Returns the stored top 10; corrupted or invalid data yields an empty list. */
+/** Returns the stored top 10; corrupted JSON yields an empty list and invalid entries are dropped. */
 export function loadLeaderboard(): LeaderboardEntry[] {
-  const parsed = z.array(EntrySchema).safeParse(readJson(STORAGE_KEYS.leaderboard));
-  return parsed.success ? sortAndTrim(parsed.data) : [];
+  const raw = readJson(STORAGE_KEYS.leaderboard);
+  if (!Array.isArray(raw)) return [];
+  // Validate entry by entry so one bad record does not wipe the whole leaderboard.
+  const valid = raw.flatMap((item) => {
+    const parsed = EntrySchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
+  return sortAndTrim(valid);
 }
 
 /** Adds an entry and returns the new top 10 plus the entry index (-1 if it did not make it). */

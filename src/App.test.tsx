@@ -66,6 +66,16 @@ describe('App flow', () => {
     expect(screen.getByText('(você)')).toBeInTheDocument();
   });
 
+  it('moves focus to the new statement after "Próxima"', async () => {
+    const user = userEvent.setup();
+    render(<App random={seededRandom(4)} />);
+    await startRound(user);
+    await user.keyboard('v');
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('Pergunta 2 de 10')).toBeInTheDocument();
+    expect(document.activeElement).toContainElement(document.getElementById('question-statement'));
+  });
+
   it('arrow keys answer too', async () => {
     const user = userEvent.setup();
     render(<App random={seededRandom(3)} />);

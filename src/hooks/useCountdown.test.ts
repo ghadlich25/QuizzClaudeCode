@@ -45,6 +45,29 @@ describe('useCountdown', () => {
     expect(result.current).toBe(29_000);
   });
 
+  it('never renders the previous value after a reset (no stale "time is up")', () => {
+    const onExpire = vi.fn();
+    const seen: number[] = [];
+    const { rerender } = renderHook(
+      ({ key }) => {
+        const remaining = useCountdown({
+          durationMs: 30_000,
+          running: true,
+          resetKey: key,
+          onExpire,
+        });
+        seen.push(remaining);
+        return remaining;
+      },
+      { initialProps: { key: 1 } },
+    );
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(onExpire).toHaveBeenCalledTimes(1);
+    seen.length = 0;
+    rerender({ key: 2 });
+    expect(seen.every((value) => value === 30_000)).toBe(true);
+  });
+
   it('uses timestamps, so a jump in wall-clock time is reflected without ticks', () => {
     const onExpire = vi.fn();
     const { result } = renderHook(() =>

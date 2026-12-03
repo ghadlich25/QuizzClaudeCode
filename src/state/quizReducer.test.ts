@@ -54,6 +54,32 @@ describe('quizReducer', () => {
     });
   });
 
+  it('treats an answer after the deadline as a timeout (RN-02)', () => {
+    const s = run([
+      { type: 'START', nickname: 'ana', round, now: 0 },
+      { type: 'ANSWER', value: true, now: QUESTION_TIME_MS + 5_000 },
+    ]);
+    expect(s.answers[0]).toEqual({
+      questionId: 'B01',
+      userAnswer: null,
+      status: 'timeout',
+      timeMs: QUESTION_TIME_MS,
+    });
+  });
+
+  it('uses the round time limit for timeouts and late answers', () => {
+    const s = run([
+      { type: 'START', nickname: 'ana', round, now: 0, questionTimeMs: 1_000 },
+      { type: 'TIMEOUT' },
+      { type: 'NEXT', now: 2_000 },
+      { type: 'ANSWER', value: false, now: 3_500 },
+    ]);
+    expect(s.answers.map((a) => [a.status, a.timeMs])).toEqual([
+      ['timeout', 1_000],
+      ['timeout', 1_000],
+    ]);
+  });
+
   it('does not allow changing an answer (RN-01)', () => {
     const s = run([
       { type: 'START', nickname: 'ana', round, now: 0 },

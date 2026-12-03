@@ -46,6 +46,17 @@ describe('leaderboard', () => {
     expect(loadLeaderboard()).toEqual([]);
   });
 
+  it('drops only invalid entries and keeps the valid ones', () => {
+    const good = entry({ nickname: 'good', score: 7 });
+    window.localStorage.setItem(
+      STORAGE_KEYS.leaderboard,
+      JSON.stringify([good, { nickname: 'bad', score: 'x' }]),
+    );
+    expect(loadLeaderboard()).toEqual([good]);
+    addEntry(entry({ nickname: 'new', score: 3 }));
+    expect(loadLeaderboard().map((e) => e.nickname)).toEqual(['good', 'new']);
+  });
+
   it('clears the leaderboard', () => {
     addEntry(entry({}));
     clearLeaderboard();

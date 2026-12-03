@@ -15,12 +15,14 @@ export interface QuizState {
   answers: AnsweredQuestion[];
   phase: QuestionPhase;
   questionStartedAt: number;
+  /** Time limit per question for the current round. */
+  questionTimeMs: number;
   /** Increments on every finished round so screens can react once per round. */
   roundId: number;
 }
 
 export type QuizAction =
-  | { type: 'START'; nickname: string; round: Question[]; now: number }
+  | { type: 'START'; nickname: string; round: Question[]; now: number; questionTimeMs?: number }
   | { type: 'ANSWER'; value: boolean; now: number }
   | { type: 'TIMEOUT' }
   | { type: 'NEXT'; now: number }
@@ -38,6 +40,7 @@ export const initialState: QuizState = {
   answers: [],
   phase: 'awaiting',
   questionStartedAt: 0,
+  questionTimeMs: QUESTION_TIME_MS,
   roundId: 0,
 };
 
@@ -58,6 +61,7 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
         answers: [],
         phase: 'awaiting',
         questionStartedAt: action.now,
+        questionTimeMs: action.questionTimeMs ?? QUESTION_TIME_MS,
       };
 
     case 'ANSWER':
@@ -65,20 +69,23 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
       const question = currentQuestion(state);
       // RN-01: an answered question cannot change.
       if (state.screen !== 'question' || state.phase !== 'awaiting' || !question) return state;
-      const answer: AnsweredQuestion =
-        action.type === 'TIMEOUT'
-          ? {
-              questionId: question.id,
-              userAnswer: null,
-              status: 'timeout',
-              timeMs: QUESTION_TIME_MS,
-            }
-          : {
-              questionId: question.id,
-              userAnswer: action.value,
-              status: action.value === question.answer ? 'correct' : 'wrong',
-              timeMs: Math.min(Math.max(0, action.now - state.questionStartedAt), QUESTION_TIME_MS),
-            };
+      const limit = state.questionTimeMs;
+      // An answer that arrives after the deadline (the timeout tick may lag, e.g. in a
+      // throttled background tab) still counts as a timeout (RN-02).
+      const expired = action.type === 'TIMEOUT' || action.now - state.questionStartedAt >= limit;
+      const answer: AnsweredQuestion = expired
+        ? {
+            questionId: question.id,
+            userAnswer: null,
+            status: 'timeout',
+            timeMs: limit,
+          }
+        : {
+            questionId: question.id,
+            userAnswer: action.value,
+            status: action.value === question.answer ? 'correct' : 'wrong',
+            timeMs: Math.max(0, action.now - state.questionStartedAt),
+          };
       return { ...state, answers: [...state.answers, answer], phase: 'feedback' };
     }
 

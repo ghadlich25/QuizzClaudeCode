@@ -22,6 +22,14 @@ export function useCountdown({
   tickMs = 250,
 }: Options): number {
   const [remainingMs, setRemainingMs] = useState(durationMs);
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  // Reset during render (not in an effect) so the first frame after a reset never shows the
+  // previous value — otherwise screen readers could hear a stale "time's up" announcement.
+  const resetting = prevResetKey !== resetKey;
+  if (resetting) {
+    setPrevResetKey(resetKey);
+    setRemainingMs(durationMs);
+  }
   const startedAtRef = useRef(Date.now());
   const expiredRef = useRef(false);
   const onExpireRef = useRef(onExpire);
@@ -30,7 +38,6 @@ export function useCountdown({
   useEffect(() => {
     startedAtRef.current = Date.now();
     expiredRef.current = false;
-    setRemainingMs(durationMs);
   }, [resetKey, durationMs]);
 
   useEffect(() => {
@@ -48,5 +55,5 @@ export function useCountdown({
     return () => window.clearInterval(id);
   }, [running, durationMs, tickMs, resetKey]);
 
-  return remainingMs;
+  return resetting ? durationMs : remainingMs;
 }

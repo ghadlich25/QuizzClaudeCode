@@ -1,7 +1,13 @@
 import { useEffect } from 'react';
 
+export interface ToastMessage {
+  text: string;
+  /** Unique per show, so an identical message still restarts the timer. */
+  id: number;
+}
+
 interface Props {
-  message: string | null;
+  message: ToastMessage | null;
   onDismiss: () => void;
   durationMs?: number;
 }
@@ -21,7 +27,7 @@ export function Toast({ message, onDismiss, durationMs = 2500 }: Props) {
     >
       {message && (
         <div className="fade-in rounded-md border border-border bg-surface px-4 py-2 font-mono text-sm shadow-lg">
-          {message}
+          {message.text}
         </div>
       )}
     </div>
