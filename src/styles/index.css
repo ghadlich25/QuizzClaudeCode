@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens as RGB channels so Tailwind alpha modifiers work. */
+:root {
+  --bg: 250 248 245; /* #faf8f5 */
+  --surface: 255 255 255; /* #ffffff */
+  --text: 31 27 23; /* #1f1b17 */
+  --muted: 107 97 88; /* #6b6158 */
+  --accent: 173 85 52; /* #ad5534 (PRD #c15f3c darkened to meet AA) */
+  --success: 46 125 50; /* #2e7d32 */
+  --error: 198 40 40; /* #c62828 */
+  --warning: 143 91 0; /* #8f5b00 (PRD #a86b00 darkened to meet AA) */
+  --border: 221 213 203;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: 26 23 20; /* #1a1714 */
+  --surface: 36 32 28; /* #24201c */
+  --text: 237 230 221; /* #ede6dd */
+  --muted: 168 159 148; /* #a89f94 */
+  --accent: 217 119 87; /* #d97757 */
+  --success: 111 191 115; /* #6fbf73 */
+  --error: 229 103 91; /* #e5675b */
+  --warning: 232 179 75; /* #e8b34b */
+  --border: 61 55 49;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    @apply bg-bg text-fg;
+  }
+  body {
+    @apply min-h-screen font-sans antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-md border border-border bg-surface p-4 sm:p-6;
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border px-4 py-2 font-mono text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn border-accent bg-accent text-bg hover:bg-accent/90;
+  }
+  .btn-secondary {
+    @apply btn border-border bg-surface text-fg hover:border-accent;
+  }
+  .badge {
+    @apply inline-flex items-center rounded border border-border px-2 py-0.5 font-mono text-xs text-muted;
+  }
+}
+
+.cursor-blink::after {
+  content: '_';
+  margin-left: 0.1em;
+  color: rgb(var(--accent));
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.fade-in {
+  animation: fade-in 180ms ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
