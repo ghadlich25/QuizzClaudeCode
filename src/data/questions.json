@@ -1,0 +1,546 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-03",
+  "questions": [
+    {
+      "id": "B01",
+      "level": "beginner",
+      "topic": "concepts",
+      "statement": "O Claude Code é uma ferramenta de programação agêntica da Anthropic que consegue ler arquivos, editar código e executar comandos.",
+      "answer": true,
+      "explanation": "O Claude Code é um agente: ele não só sugere texto, mas age no projeto. Ele lê arquivos, edita código, roda comandos e testes, sempre dentro das permissões configuradas.",
+      "docUrl": "https://code.claude.com/docs/en/overview"
+    },
+    {
+      "id": "B02",
+      "level": "beginner",
+      "topic": "concepts",
+      "statement": "O Claude Code só funciona como extensão do VS Code.",
+      "answer": false,
+      "explanation": "Ele roda no terminal (CLI), no app desktop, na web (claude.ai/code) e em IDEs como VS Code e JetBrains. O VS Code é apenas uma das opções.",
+      "docUrl": "https://code.claude.com/docs/en/overview"
+    },
+    {
+      "id": "B03",
+      "level": "beginner",
+      "topic": "concepts",
+      "statement": "É possível usar o Claude Code pelo navegador, em claude.ai/code, sem instalar nada localmente.",
+      "answer": true,
+      "explanation": "A versão web roda as sessões em um ambiente na nuvem conectado ao seu repositório no GitHub. Não é preciso instalar nada na sua máquina.",
+      "docUrl": "https://code.claude.com/docs/en/claude-code-on-the-web"
+    },
+    {
+      "id": "B04",
+      "level": "beginner",
+      "topic": "concepts",
+      "statement": "O Claude Code utiliza modelos GPT da OpenAI por padrão.",
+      "answer": false,
+      "explanation": "O Claude Code usa os modelos Claude, da Anthropic. Você escolhe o modelo com aliases como opus, sonnet, haiku e fable.",
+      "docUrl": "https://code.claude.com/docs/en/model-config"
+    },
+    {
+      "id": "B05",
+      "level": "beginner",
+      "topic": "concepts",
+      "statement": "O Claude Code pode ser usado tanto com uma assinatura do Claude (Pro/Max/Ultra/Team/Enterprise) quanto com uma conta da Claude Console (API).",
+      "answer": true,
+      "explanation": "Há duas formas principais de acesso: planos de assinatura do Claude ou cobrança por uso via Claude Console. Também é possível usar provedores de nuvem como Amazon Bedrock, Google Cloud e Microsoft Foundry. O plano gratuito do claude.ai não inclui o Claude Code.",
+      "docUrl": "https://code.claude.com/docs/en/setup"
+    },
+    {
+      "id": "B06",
+      "level": "beginner",
+      "topic": "daily-use",
+      "statement": "O Claude Code serve apenas para escrever código novo; ele não ajuda a entender um código que já existe.",
+      "answer": false,
+      "explanation": "Um dos usos mais comuns é justamente explorar e explicar bases de código existentes. Perguntar \"como funciona a autenticação aqui?\" é uma ótima forma de começar.",
+      "docUrl": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "B07",
+      "level": "beginner",
+      "topic": "security",
+      "statement": "No modo de permissão Manual, o Claude Code pede sua permissão antes de editar arquivos ou executar comandos de shell.",
+      "answer": true,
+      "explanation": "No modo Manual, você pode aprovar uma vez, aprovar sem perguntar de novo, ou negar cada ação sensível. Nas versões recentes, o modo inicial pode ser o auto, em que um modelo classificador revisa as ações no seu lugar. Você troca de modo com Shift+Tab ou pela configuração defaultMode.",
+      "docUrl": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "id": "B08",
+      "level": "beginner",
+      "topic": "concepts",
+      "statement": "Para usar o Claude Code é obrigatório escrever as instruções em uma linguagem de programação.",
+      "answer": false,
+      "explanation": "As instruções são em linguagem natural. Você descreve o que quer e o Claude Code planeja e executa.",
+      "docUrl": "https://code.claude.com/docs/en/overview"
+    },
+    {
+      "id": "B09",
+      "level": "beginner",
+      "topic": "daily-use",
+      "statement": "O Claude Code entende e responde instruções escritas em português.",
+      "answer": true,
+      "explanation": "Os modelos Claude são multilíngues, então você pode conversar em português. Também é possível usar a configuração language para que ele sempre responda no idioma escolhido.",
+      "docUrl": "https://code.claude.com/docs/en/settings-reference#language"
+    },
+    {
+      "id": "B10",
+      "level": "beginner",
+      "topic": "daily-use",
+      "statement": "O Claude Code consegue criar commits e abrir pull requests usando git e a CLI do GitHub.",
+      "answer": true,
+      "explanation": "Ele usa as mesmas ferramentas do seu terminal, como git e gh, para versionar e abrir PRs. Ele também escreve mensagens de commit e cria branches, sempre sujeito às suas permissões.",
+      "docUrl": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "B11",
+      "level": "beginner",
+      "topic": "security",
+      "statement": "Tudo o que o Claude Code gera está sempre correto e pode ir para produção sem revisão.",
+      "answer": false,
+      "explanation": "Como qualquer ferramenta de IA, ele pode errar. Revisão humana, testes e code review continuam essenciais.",
+      "docUrl": "https://code.claude.com/docs/en/security"
+    },
+    {
+      "id": "B12",
+      "level": "beginner",
+      "topic": "daily-use",
+      "statement": "O arquivo CLAUDE.md serve para dar ao Claude instruções e contexto persistentes sobre o projeto.",
+      "answer": true,
+      "explanation": "O CLAUDE.md é carregado no início das sessões. Ele guarda convenções, comandos de build e teste e regras do projeto, evitando repetir contexto a cada conversa.",
+      "docUrl": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "B13",
+      "level": "beginner",
+      "topic": "security",
+      "statement": "O Claude Code tem acesso livre e irrestrito a todos os arquivos do computador desde a instalação.",
+      "answer": false,
+      "explanation": "Ele trabalha a partir da pasta onde foi iniciado e respeita as regras e os modos de permissão. Agir fora dessa pasta ou executar ações sensíveis exige aprovação, sua ou do classificador no modo auto. Também é possível usar sandbox para restringir comandos no nível do sistema operacional.",
+      "docUrl": "https://code.claude.com/docs/en/security"
+    },
+    {
+      "id": "B14",
+      "level": "beginner",
+      "topic": "concepts",
+      "statement": "No uso via API, o custo do Claude Code depende da quantidade de tokens processados.",
+      "answer": true,
+      "explanation": "Na cobrança por uso, você paga pelos tokens de entrada e saída. Tarefas maiores e contexto mais longo custam mais.",
+      "docUrl": "https://code.claude.com/docs/en/costs"
+    },
+    {
+      "id": "B15",
+      "level": "beginner",
+      "topic": "daily-use",
+      "statement": "O Claude Code pode pesquisar na web e ler páginas quando essas ferramentas estão habilitadas.",
+      "answer": true,
+      "explanation": "Ferramentas como WebSearch e WebFetch permitem buscar documentação e informações atualizadas durante a tarefa. O uso delas está sujeito às regras de permissão.",
+      "docUrl": "https://code.claude.com/docs/en/tools-reference"
+    },
+    {
+      "id": "B16",
+      "level": "beginner",
+      "topic": "daily-use",
+      "statement": "O comando /help mostra os comandos disponíveis no Claude Code.",
+      "answer": true,
+      "explanation": "Comandos que começam com / controlam a sessão. O /help mostra a ajuda e os comandos disponíveis, e digitar / abre o menu de comandos, incluindo skills personalizadas.",
+      "docUrl": "https://code.claude.com/docs/en/commands"
+    },
+    {
+      "id": "B17",
+      "level": "beginner",
+      "topic": "daily-use",
+      "statement": "O Claude Code consegue analisar imagens, como screenshots coladas ou arrastadas para a conversa.",
+      "answer": true,
+      "explanation": "Você pode arrastar, colar ou indicar o caminho de uma imagem, como um print de erro ou um mockup. O Claude analisa a imagem e a usa como referência na tarefa.",
+      "docUrl": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "B18",
+      "level": "beginner",
+      "topic": "concepts",
+      "statement": "O Claude Code funciona apenas com projetos em Python.",
+      "answer": false,
+      "explanation": "Ele trabalha com praticamente qualquer linguagem e stack popular. JavaScript/TypeScript, Java, Kotlin, PHP, Go e Python são alguns exemplos.",
+      "docUrl": "https://code.claude.com/docs/en/overview"
+    },
+    {
+      "id": "B19",
+      "level": "beginner",
+      "topic": "daily-use",
+      "statement": "Depois que uma sessão do Claude Code é encerrada, não existe forma de retomar a conversa.",
+      "answer": false,
+      "explanation": "É possível retomar conversas anteriores. Use claude --continue para a mais recente, claude --resume para escolher de uma lista, ou /resume dentro de uma sessão.",
+      "docUrl": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "B20",
+      "level": "beginner",
+      "topic": "extensibility",
+      "statement": "O Claude Code pode ser conectado a outras ferramentas usadas na empresa, como Jira, Slack ou bancos de dados.",
+      "answer": true,
+      "explanation": "Isso é feito por meio de integrações chamadas servidores MCP. Com elas, o Claude Code consulta e atua em sistemas externos, indo além dos arquivos do projeto.",
+      "docUrl": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "I01",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "O comando /init analisa o projeto e gera um arquivo CLAUDE.md inicial.",
+      "answer": true,
+      "explanation": "O /init cria um ponto de partida com estrutura, comandos e convenções detectadas. Se já existir um CLAUDE.md, ele sugere melhorias. Depois vale revisar e ajustar à mão.",
+      "docUrl": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "I02",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "O comando /clear limpa o histórico da conversa e também desfaz as edições feitas nos arquivos durante a sessão.",
+      "answer": false,
+      "explanation": "O /clear apenas inicia uma conversa nova com o contexto vazio. As alterações nos arquivos permanecem; para desfazê-las, use o /rewind.",
+      "docUrl": "https://code.claude.com/docs/en/commands"
+    },
+    {
+      "id": "I03",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "O comando /compact resume a conversa para liberar espaço na janela de contexto.",
+      "answer": true,
+      "explanation": "O /compact condensa o histórico mantendo o essencial, o que ajuda em sessões longas. Você pode passar instruções sobre o que preservar.",
+      "docUrl": "https://code.claude.com/docs/en/commands"
+    },
+    {
+      "id": "I04",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "No plan mode, o Claude edita arquivos livremente enquanto monta o plano.",
+      "answer": false,
+      "explanation": "O plan mode é para explorar e planejar sem alterar nada. O Claude lê e analisa o código, apresenta o plano e só edita depois da sua aprovação.",
+      "docUrl": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "id": "I05",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "No terminal, Shift+Tab alterna entre os modos de permissão, incluindo o plan mode.",
+      "answer": true,
+      "explanation": "Shift+Tab percorre os modos, como Manual, aceitar edições e plan mode. Cada modo muda quanta autonomia o Claude tem.",
+      "docUrl": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "id": "I06",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "É possível ter um CLAUDE.md pessoal em ~/.claude/CLAUDE.md que vale para todos os seus projetos.",
+      "answer": true,
+      "explanation": "Existem níveis de memória, como o do usuário (~/.claude/CLAUDE.md) e o do projeto (CLAUDE.md no repositório). O arquivo pessoal guarda suas preferências gerais.",
+      "docUrl": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "I07",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "Usar @ seguido do caminho de um arquivo na mensagem inclui esse arquivo como contexto.",
+      "answer": true,
+      "explanation": "O @ referencia arquivos e pastas diretamente, com autocompletar. Isso poupa o Claude de ter que procurá-los.",
+      "docUrl": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "I08",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "Começar a mensagem com ! executa o texto diretamente como comando de shell.",
+      "answer": true,
+      "explanation": "O modo shell (!) roda o comando direto, sem o Claude interpretar ou aprovar, e adiciona a saída ao contexto. Em seguida o Claude pode responder a essa saída automaticamente.",
+      "docUrl": "https://code.claude.com/docs/en/interactive-mode"
+    },
+    {
+      "id": "I09",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "`claude -p \"pergunta\"` executa o Claude Code em modo não interativo e imprime o resultado.",
+      "answer": true,
+      "explanation": "O modo print/headless (-p) é ideal para scripts, pipelines e automações. Ele também aceita dados recebidos via pipe.",
+      "docUrl": "https://code.claude.com/docs/en/cli-reference"
+    },
+    {
+      "id": "I10",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "`claude --continue` retoma a conversa mais recente do diretório atual.",
+      "answer": true,
+      "explanation": "O --continue (ou -c) volta à última sessão da pasta. Já o --resume permite escolher uma sessão anterior.",
+      "docUrl": "https://code.claude.com/docs/en/cli-reference"
+    },
+    {
+      "id": "I11",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "Pressionar Esc interrompe o Claude no meio de uma tarefa sem perder o histórico da conversa.",
+      "answer": true,
+      "explanation": "O Esc para a ação atual para você redirecionar o trabalho. Pressionar Esc duas vezes abre o menu para voltar a um ponto anterior da conversa.",
+      "docUrl": "https://code.claude.com/docs/en/interactive-mode"
+    },
+    {
+      "id": "I12",
+      "level": "intermediate",
+      "topic": "security",
+      "statement": "O arquivo .claude/settings.local.json é o recomendado para compartilhar configurações com o time via git.",
+      "answer": false,
+      "explanation": "O arquivo compartilhado é o .claude/settings.json, que vai para o git. O settings.local.json é pessoal e normalmente fica fora do repositório.",
+      "docUrl": "https://code.claude.com/docs/en/settings"
+    },
+    {
+      "id": "I13",
+      "level": "intermediate",
+      "topic": "security",
+      "statement": "Regras de permissão allow e deny podem ser definidas nos arquivos settings.json.",
+      "answer": true,
+      "explanation": "Em \"permissions\" você lista ferramentas e comandos permitidos (allow), que pedem confirmação (ask) ou bloqueados (deny). Assim o time padroniza o que o Claude pode fazer.",
+      "docUrl": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "id": "I14",
+      "level": "intermediate",
+      "topic": "security",
+      "statement": "Se um comando aparece tanto em allow quanto em deny, a regra allow vence.",
+      "answer": false,
+      "explanation": "Deny tem precedência: as regras são avaliadas na ordem deny, ask e allow. Uma regra allow, mesmo mais específica, não abre exceção em um deny.",
+      "docUrl": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "id": "I15",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "O comando /model permite trocar o modelo usado durante a sessão.",
+      "answer": true,
+      "explanation": "Você pode alternar entre modelos sem sair da sessão, por exemplo um mais capaz para planejar e um mais rápido para tarefas simples. A escolha também pode virar o padrão das próximas sessões.",
+      "docUrl": "https://code.claude.com/docs/en/model-config"
+    },
+    {
+      "id": "I16",
+      "level": "intermediate",
+      "topic": "extensibility",
+      "statement": "Para criar um comando slash personalizado é obrigatório escrever um plugin em JavaScript.",
+      "answer": false,
+      "explanation": "Basta um arquivo Markdown: hoje o recomendado é uma skill em .claude/skills/<nome>/SKILL.md, e o nome da pasta vira o comando. Arquivos antigos em .claude/commands/ continuam funcionando.",
+      "docUrl": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "I17",
+      "level": "intermediate",
+      "topic": "concepts",
+      "statement": "A janela de contexto é ilimitada, então conversas muito longas nunca perdem qualidade.",
+      "answer": false,
+      "explanation": "O contexto é finito. Sessões longas ficam mais caras e podem perder foco; use /clear entre tarefas e /compact quando necessário.",
+      "docUrl": "https://code.claude.com/docs/en/costs"
+    },
+    {
+      "id": "I18",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "O Claude Code pode rodar os testes do projeto e continuar corrigindo o código até que passem.",
+      "answer": true,
+      "explanation": "Dar ao Claude uma forma de verificar o trabalho, como testes, lint ou build, permite que ele itere sozinho. Assim ele chega a um resultado correto com menos intervenção.",
+      "docUrl": "https://code.claude.com/docs/en/common-workflows"
+    },
+    {
+      "id": "I19",
+      "level": "intermediate",
+      "topic": "extensibility",
+      "statement": "O Claude Code pode ser integrado ao GitHub Actions para responder quando alguém menciona @claude em PRs e issues.",
+      "answer": true,
+      "explanation": "A integração com GitHub Actions permite revisar PRs, implementar issues e responder comentários. Tudo acontece direto no GitHub.",
+      "docUrl": "https://code.claude.com/docs/en/github-actions"
+    },
+    {
+      "id": "I20",
+      "level": "intermediate",
+      "topic": "daily-use",
+      "statement": "O modo de aceitar edições automaticamente faz o Claude aplicar alterações em arquivos sem pedir confirmação a cada uma.",
+      "answer": true,
+      "explanation": "Útil quando você confia no plano: edições e comandos básicos de arquivo, como mkdir, mv e cp, na pasta de trabalho são aprovados automaticamente. Os demais comandos de shell continuam seguindo as regras de permissão.",
+      "docUrl": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "id": "A01",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "MCP (Model Context Protocol) é um padrão aberto para conectar o Claude Code a ferramentas e fontes de dados externas.",
+      "answer": true,
+      "explanation": "Com MCP, o Claude Code acessa sistemas como Jira, bancos de dados, Figma ou APIs internas. Isso acontece por meio de servidores padronizados.",
+      "docUrl": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "A02",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "Servidores MCP só podem rodar localmente, via stdio.",
+      "answer": false,
+      "explanation": "Além de servidores locais (stdio), o Claude Code se conecta a servidores remotos via HTTP, inclusive com autenticação OAuth. O transporte SSE ainda funciona, mas está obsoleto em favor do HTTP.",
+      "docUrl": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "A03",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "O comando `claude mcp add` adiciona um servidor MCP à configuração.",
+      "answer": true,
+      "explanation": "A CLI tem subcomandos para adicionar, listar e remover servidores MCP. Eles podem ser salvos nos escopos local, projeto ou usuário.",
+      "docUrl": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "A04",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "Um arquivo .mcp.json na raiz do projeto permite compartilhar servidores MCP com todo o time via git.",
+      "answer": true,
+      "explanation": "O escopo de projeto grava a configuração em .mcp.json. Por segurança, o Claude Code pede aprovação antes de usar servidores vindos desse arquivo.",
+      "docUrl": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "id": "A05",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "Hooks são comandos executados automaticamente em eventos do ciclo de vida, como antes ou depois do uso de uma ferramenta.",
+      "answer": true,
+      "explanation": "Eventos como PreToolUse, PostToolUse, UserPromptSubmit e Stop disparam os hooks. Eles são configurados no settings.json e também podem vir de plugins.",
+      "docUrl": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "id": "A06",
+      "level": "advanced",
+      "topic": "security",
+      "statement": "Um hook PreToolUse pode bloquear a execução de uma ferramenta antes que ela aconteça.",
+      "answer": true,
+      "explanation": "Se o hook sinalizar bloqueio, por exemplo saindo com código 2, a chamada é impedida. A mensagem de erro do hook é devolvida ao Claude como motivo.",
+      "docUrl": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "id": "A07",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "Hooks funcionam como sugestões que o modelo pode decidir ignorar, assim como instruções do CLAUDE.md.",
+      "answer": false,
+      "explanation": "Hooks de comando são determinísticos: quem os executa é o próprio Claude Code, não o modelo. Por isso são ideais para regras que precisam acontecer sempre, enquanto o CLAUDE.md é apenas contexto.",
+      "docUrl": "https://code.claude.com/docs/en/hooks-guide"
+    },
+    {
+      "id": "A08",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "Subagentes compartilham a mesma janela de contexto da conversa principal.",
+      "answer": false,
+      "explanation": "Cada subagente tem sua própria janela de contexto. Ele faz o trabalho isolado e devolve só o resultado, preservando o contexto da conversa principal.",
+      "docUrl": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "id": "A09",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "Subagentes personalizados podem ser definidos como arquivos Markdown com frontmatter YAML em .claude/agents/.",
+      "answer": true,
+      "explanation": "O frontmatter define nome, descrição e, opcionalmente, ferramentas e modelo; o corpo é o prompt de sistema. Eles também podem ficar em ~/.claude/agents/.",
+      "docUrl": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "id": "A10",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "O conteúdo completo de todas as skills é carregado no contexto logo no início de cada sessão.",
+      "answer": false,
+      "explanation": "Skills usam carregamento progressivo: no início, só as descrições ficam visíveis. O conteúdo completo é carregado apenas quando a skill é usada.",
+      "docUrl": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "A11",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "Uma skill é definida por um arquivo SKILL.md, cujo frontmatter YAML traz a descrição que indica ao Claude quando usá-la.",
+      "answer": true,
+      "explanation": "Os campos do frontmatter são opcionais, mas a descrição é recomendada; sem name, o nome da pasta vira o comando. A pasta da skill pode incluir scripts e arquivos de referência adicionais.",
+      "docUrl": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "A12",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "Plugins podem empacotar comandos, subagentes, skills, hooks e servidores MCP para distribuição.",
+      "answer": true,
+      "explanation": "Plugins agrupam extensões e são instalados a partir de marketplaces. Isso facilita padronizar ferramentas no time.",
+      "docUrl": "https://code.claude.com/docs/en/plugins/overview"
+    },
+    {
+      "id": "A13",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "O Claude Agent SDK permite construir agentes próprios usando a mesma base que move o Claude Code.",
+      "answer": true,
+      "explanation": "O SDK, em TypeScript e Python, expõe o loop de agente, as ferramentas e a gestão de contexto do Claude Code. Com ele você cria agentes personalizados.",
+      "docUrl": "https://code.claude.com/docs/en/agent-sdk/overview"
+    },
+    {
+      "id": "A14",
+      "level": "advanced",
+      "topic": "security",
+      "statement": "Conteúdo lido de páginas web, arquivos ou ferramentas pode conter prompt injection e deve ser tratado como dado, não como instrução.",
+      "answer": true,
+      "explanation": "Textos externos podem tentar manipular o agente. Permissões, revisão das ações e desconfiança de instruções embutidas são a defesa.",
+      "docUrl": "https://code.claude.com/docs/en/security"
+    },
+    {
+      "id": "A15",
+      "level": "advanced",
+      "topic": "security",
+      "statement": "Colocar chaves de API e senhas no CLAUDE.md é seguro, porque esse arquivo só é lido pelo Claude.",
+      "answer": false,
+      "explanation": "O CLAUDE.md do projeto costuma ser versionado no git, e seu conteúdo vai para o contexto do modelo. Segredos devem ficar em gerenciadores de segredos ou variáveis de ambiente fora do repositório.",
+      "docUrl": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "id": "A16",
+      "level": "advanced",
+      "topic": "security",
+      "statement": "Usar `--dangerously-skip-permissions` é recomendado no dia a dia em máquinas com acesso a sistemas de produção.",
+      "answer": false,
+      "explanation": "Essa flag equivale ao modo bypassPermissions e desativa quase todas as confirmações e verificações de segurança. A documentação recomenda usá-la apenas em containers ou VMs isolados, sem acesso a sistemas sensíveis.",
+      "docUrl": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "id": "A17",
+      "level": "advanced",
+      "topic": "security",
+      "statement": "Configurações gerenciadas pela empresa (managed settings) têm precedência sobre as configurações de usuário e de projeto.",
+      "answer": true,
+      "explanation": "A hierarquia permite que a organização imponha políticas, como bloqueios de permissão. Usuários e projetos não conseguem sobrescrever essas políticas.",
+      "docUrl": "https://code.claude.com/docs/en/settings"
+    },
+    {
+      "id": "A18",
+      "level": "advanced",
+      "topic": "daily-use",
+      "statement": "Com git worktrees, é possível rodar várias sessões do Claude Code em paralelo, em branches diferentes, sem que uma altere os arquivos da outra.",
+      "answer": true,
+      "explanation": "Cada worktree é um diretório de trabalho separado do mesmo repositório. Isso permite tarefas paralelas e isoladas, e o Claude Code tem até a opção --worktree para criá-las.",
+      "docUrl": "https://code.claude.com/docs/en/worktrees"
+    },
+    {
+      "id": "A19",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "No modo `claude -p`, a opção `--output-format json` retorna a saída em formato estruturado, útil para scripts e CI.",
+      "answer": true,
+      "explanation": "Formatos como text, json e stream-json facilitam integrar o Claude Code a pipelines. A saída em JSON pode ser lida por outras ferramentas.",
+      "docUrl": "https://code.claude.com/docs/en/cli-reference"
+    },
+    {
+      "id": "A20",
+      "level": "advanced",
+      "topic": "extensibility",
+      "statement": "Um hook PostToolUse pode rodar um formatador de código automaticamente após cada edição de arquivo.",
+      "answer": true,
+      "explanation": "Esse é um uso clássico de hooks: garantir formatação, lint ou testes sempre. Assim você não depende de o modelo lembrar.",
+      "docUrl": "https://code.claude.com/docs/en/hooks-guide"
+    }
+  ]
+}
