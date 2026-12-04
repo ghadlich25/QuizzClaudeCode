@@ -1,8 +1,8 @@
 # Claude Code Quiz (True/False)
 
-A short (~5 min), static web quiz in **Brazilian Portuguese** that teaches Claude Code concepts. Each round has 10 true/false statements with progressive difficulty (4 beginner → 3 intermediate → 3 advanced). The quiz runs a 30s timer per question and gives immediate feedback with a link to the official docs. It keeps a local leaderboard and produces a result you can share on Slack.
+A short (~5 min), static web quiz in **Brazilian Portuguese** that teaches Claude Code concepts. Each round has 10 true/false statements with progressive difficulty (4 beginner → 3 intermediate → 3 advanced). The quiz runs a 30s timer per question and gives immediate feedback with a link to the official docs. It keeps a leaderboard and produces a result you can share on Slack.
 
-No analytics. Results are kept in the browser (`localStorage`). They can optionally also be saved to [Supabase](#supabase-optional) for a global leaderboard and play history.
+Live at **https://quizz-claude-code-pi.vercel.app/**, deployed on Vercel. Finished rounds are stored in [Supabase](#data-storage-supabase), which powers a global leaderboard and play history. No analytics.
 
 Product requirements are in [`prd.md`](./prd.md).
 
@@ -63,27 +63,40 @@ Questions live in [`src/data/questions.json`](./src/data/questions.json); no cod
 
 The round composition (4/3/3) is the `ROUND_COMPOSITION` constant in `src/domain/buildRound.ts`.
 
-## Deploy
+## Deploy (Vercel)
 
-### GitHub Pages
+The app is hosted on Vercel. GitHub Pages is no longer used.
 
-`.github/workflows/deploy.yml` runs on every push to `main`. It runs lint, content validation and tests, then builds and deploys with `actions/deploy-pages`.
+- The GitHub repository is connected to a Vercel project. Every push to `main` triggers a production deploy, and other branches get preview deploys.
+- Vercel's Vite preset needs no extra configuration: build `npm run build`, output `dist/`, base `/`.
+- Set these in **Vercel → Project → Settings → Environment Variables**:
+  - `VITE_SUPABASE_URL`
+  - `VITE_SUPABASE_ANON_KEY`
+  - optionally, `VITE_APP_URL` (`https://quizz-claude-code-pi.vercel.app/`)
+- `VITE_*` values are baked into the bundle at build time, so after you change one, **redeploy**. Saving the variable alone does not update the live site.
 
-1. In the repository settings, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-2. The workflow builds with `VITE_BASE=/<repo-name>/`, so assets load from the subpath.
-3. Optional: set a repository variable `VITE_APP_URL` with the public URL used in the share text.
+`.github/workflows/deploy.yml` (GitHub Pages) is legacy and is not the deploy path.
 
-### Vercel
+## Data storage (Supabase)
 
-Import the repository; the Vite preset works as is (output: `dist`, base `/`).
+Every finished round is saved in two places:
 
-## Supabase (optional)
+- **The browser:** a top 10 in `localStorage` (`cc-quiz:leaderboard:v1`), always.
+- **Supabase:** one row per round in the `rounds` table, when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set.
 
-Without Supabase the app works fully, with a browser-only leaderboard. With it, every finished round is stored in a `rounds` table, which gives a global leaderboard and play history for the program team.
+The leaderboard screen waits for the save to finish, then shows the **global** top 10 from Supabase. It falls back to the local top 10 in three cases:
+
+- Supabase is not configured.
+- Supabase is unreachable.
+- The request fails.
+
+supabase-js is loaded lazily, so it stays out of the initial bundle.
+
+### Setup
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, run [`supabase/migrations/0001_rounds.sql`](./supabase/migrations/0001_rounds.sql), then [`0002_grants.sql`](./supabase/migrations/0002_grants.sql). Together they create the table, constraints, RLS policies and API grants: anyone can read and insert, nobody can update or delete. Newer Supabase projects need the explicit grants.
-3. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API**:
+2. In **SQL Editor**, run [`supabase/migrations/0001_rounds.sql`](./supabase/migrations/0001_rounds.sql), then [`0002_grants.sql`](./supabase/migrations/0002_grants.sql). They create the table, constraints, RLS policies and API grants. Newer Supabase projects need the explicit grants; without them every request fails with `42501 permission denied`.
+3. For local development, copy `.env.example` to `.env.local` (git-ignored) and fill in the values from **Project Settings → API**:
 
    ```bash
    VITE_SUPABASE_URL=https://<project-ref>.supabase.co
@@ -93,7 +106,19 @@ Without Supabase the app works fully, with a browser-only leaderboard. With it, 
    Use the public anon or publishable key only, never `service_role`/secret: `VITE_*` values are bundled into the browser.
 
 4. Restart `npm run dev`.
-5. For deploys, add the same two values as GitHub **repository variables** (Settings → Secrets and variables → Actions → Variables), or as Vercel environment variables.
+5. For production, add the same two values in Vercel and redeploy (see [Deploy](#deploy-vercel)).
+
+### Access rules
+
+Row Level Security lets the public key `select` and `insert` only. Nobody can update or delete rows through the API. To clean up test or abusive rows, use the SQL Editor:
+
+```sql
+delete from public.rounds where nickname = 'some-nickname';
+```
+
+Tests never touch the real database: Vitest blanks the Supabase variables.
+
+### What is stored
 
 Each row stores:
 
@@ -120,9 +145,9 @@ group by 1 order by misses desc limit 10;
 
 ### Environment variables
 
-| Variable                 | Default                         | Purpose                                                      |
-| ------------------------ | ------------------------------- | ------------------------------------------------------------ |
-| `VITE_BASE`              | `/`                             | Public base path, e.g. `/claude-code-quiz/` for GitHub Pages |
-| `VITE_APP_URL`           | `window.location.origin + base` | URL included in the shared result                            |
-| `VITE_SUPABASE_URL`      | unset                           | Supabase project URL (enables the global leaderboard)        |
-| `VITE_SUPABASE_ANON_KEY` | unset                           | Supabase anon/publishable key                                |
+| Variable                 | Default                         | Purpose                                               |
+| ------------------------ | ------------------------------- | ----------------------------------------------------- |
+| `VITE_BASE`              | `/`                             | Public base path (leave unset on Vercel)              |
+| `VITE_APP_URL`           | `window.location.origin + base` | URL included in the shared result                     |
+| `VITE_SUPABASE_URL`      | unset                           | Supabase project URL (enables the global leaderboard) |
+| `VITE_SUPABASE_ANON_KEY` | unset                           | Supabase anon/publishable key                         |
